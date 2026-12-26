@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal Tata Kelola Madrasah</title>
+    <!-- Favicon Logo Kemenag -->
+    <link rel="icon" type="image/png" href="logo_kemenag-removebg-preview.png">
+    <link rel="apple-touch-icon" href="logo_kemenag-removebg-preview.png">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        kemenag: {
+                            50: '#ecfdf5',
+                            100: '#d1fae5',
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857',
+                            800: '#065f46',
+                            900: '#064e3b',
+                            950: '#022c22',
+                        },
+                        gold: {
+                            400: '#fbbf24',
+                            500: '#f59e0b',
+                            600: '#d97706',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Pola geometris halus bernuansa islami untuk header */
+        .hero-pattern {
+            background-color: #064e3b;
+            background-image: radial-gradient(rgba(16, 185, 129, 0.18) 1px, transparent 1px),
+                              radial-gradient(rgba(251, 191, 36, 0.1) 1px, #064e3b 1px);
+            background-size: 28px 28px;
+            background-position: 0 0, 14px 14px;
+        }
+        /* Transisi kartu halus */
+        .portal-card {
+            position: relative;
+            overflow: hidden;
+            transform-style: preserve-3d;
+            will-change: transform;
+            transition: transform 0.22s cubic-bezier(0.25, 0.8, 0.25, 1),
+                        box-shadow 0.22s cubic-bezier(0.25, 0.8, 0.25, 1),
+                        border-color 0.22s ease;
+        }
+        .portal-card:hover {
+            box-shadow: 0 20px 35px -12px rgba(6, 78, 59, 0.18);
+        }
+        /* Efek kilau cahaya (spotlight glare) parallax */
+        .portal-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            opacity: 0;
+            background: radial-gradient(
+                320px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+                rgba(16, 185, 129, 0.12),
+                transparent 60%
+            );
+            transition: opacity 0.25s ease;
+            z-index: 0;
+        }
+        .portal-card:hover::before {
+            opacity: 1;
+        }
+        .portal-card > * {
+            position: relative;
+            z-index: 1;
+        }
+        /* Lapisan kedalaman parallax untuk ikon */
+        .parallax-icon {
+            transform: translateZ(18px);
+        }
+        /* Sembunyikan scrollbar di bar kategori mobile */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Navbar Atas -->
+    <nav class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 sm:h-18">
+                <!-- Logo & Brand -->
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-kemenag-50 border border-kemenag-100 flex items-center justify-center p-1.5 shadow-sm shrink-0">
+                        <img 
+                            src="logo_kemenag-removebg-preview.png" 
+                            alt="Logo Kementerian Agama" 
+                            class="w-full h-full object-contain"
+                            onerror="this.onerror=null; this.src='https://placehold.co/80x80/047857/fbbf24?text=BNI';"
+                        >
+                    </div>
+                    <div class="leading-tight">
+                        <h1 class="font-display font-bold text-slate-900 text-sm sm:text-base lg:text-lg tracking-tight">
+                            Portal Tata Kelola Madrasah
+                        </h1>
+                        <p class="text-[11px] sm:text-xs text-kemenag-700 font-medium">
+                            Pusat Tautan &amp; Administrasi Data Terpadu
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Waktu & Tanggal (Desktop) -->
+                <div class="hidden md:flex items-center gap-3 bg-slate-100/80 border border-slate-200/80 px-3.5 py-1.5 rounded-full text-xs font-medium text-slate-600">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <span id="liveDate">Memuat tanggal...</span>
+                    <span class="text-slate-300">|</span>
+                    <span id="liveClock" class="font-semibold text-kemenag-800 tabular-nums">00:00:00</span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Header Section -->
+    <header class="hero-pattern relative overflow-hidden text-white">
+        <!-- Efek cahaya dekoratif -->
+        <div class="absolute -top-24 -right-24 w-72 h-72 bg-emerald-500/20 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute -bottom-24 -left-24 w-72 h-72 bg-gold-400/15 rounded-full blur-3xl pointer-events-none"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 relative z-10">
+            <div class="max-w-3xl mx-auto text-center">
+                <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-gold-400 text-xs font-semibold mb-4 backdrop-blur-sm">
+                    <i class="fa-solid fa-shield-halved"></i>
+                    Ikhlas Beramal • Satu Pintu Data Madrasah
+                </span>
+                <h2 class="font-display text-2xl sm:text-4xl lg:text-[2.65rem] font-extrabold tracking-tight leading-tight mb-3">
+                    Akses Cepat Seluruh Sistem <span class="text-gold-400">Tata Kelola Madrasah</span>
+                </h2>
+                <p class="text-emerald-100/90 text-sm sm:text-base max-w-2xl mx-auto mb-7 leading-relaxed">
+                    Kelola data kelembagaan, GTK, peserta didik, ijazah, keuangan, hingga akreditasi secara efisien dalam satu dashboard yang terstruktur.
+                </p>
+
+                <!-- Search Bar -->
+                <div class="max-w-xl mx-auto relative">
+                    <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400">
+                        <i class="fa-solid fa-magnifying-glass text-base"></i>
+                    </div>
+                    <input 
+                        type="text" 
+                        id="searchInput"
+                        placeholder="Cari aplikasi (contoh: EMIS, Ijazah, RDM, ERKAM, SISPENA)..." 
+                        class="w-full pl-11 pr-12 py-3.5 sm:py-4 rounded-2xl bg-white text-slate-800 placeholder-slate-400 shadow-xl shadow-kemenag-950/30 border border-white/50 focus:outline-none focus:ring-4 focus:ring-gold-400/40 text-sm sm:text-base transition-all"
+                        aria-label="Cari aplikasi data madrasah"
+                    >
+                    <button 
+                        id="clearSearch" 
+                        class="hidden absolute inset-y-0 right-0 pr-4 flex items-center text-slate-400 hover:text-slate-600 transition-colors"
+                        title="Hapus pencarian"
+                        aria-label="Hapus pencarian"
+                    >
+                        <i class="fa-solid fa-circle-xmark text-lg"></i>
+                    </button>
+                </div>
+
+                <!-- Ringkasan Statistik Cepat -->
+                <div class="mt-6 flex flex-wrap items-center justify-center gap-4 sm:gap-8 text-xs sm:text-sm text-emerald-100/90">
+                    <div class="flex items-center gap-2">
+                        <i class="fa-solid fa-layer-group text-gold-400"></i>
+                        <span><strong id="totalLinksCount" class="text-white">23</strong> Layanan Aktif</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <i class="fa-solid fa-folder-tree text-gold-400"></i>
+                        <span><strong class="text-white">5</strong> Kategori Utama</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <i class="fa-solid fa-star text-gold-400"></i>
+                        <span><strong id="favLinksCount" class="text-white">0</strong> Favorit Anda</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Konten Utama -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-7 sm:py-10">
+        
+        <!-- Filter Kategori & Kontrol Tampilan -->
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6">
+            <!-- Kategori Tabs (Scrollable di HP, rapi & tidak terpotong di Tablet/Desktop) -->
+            <div id="categoryTabs" class="flex items-center gap-2 overflow-x-auto lg:overflow-visible lg:flex-wrap no-scrollbar pb-1 lg:pb-0">
+                <!-- Diisi secara dinamis oleh JavaScript -->
+            </div>
+
+            <!-- Info jumlah hasil -->
+            <div class="flex items-center justify-between lg:justify-end gap-3 shrink-0">
+                <span id="resultCount" class="text-xs sm:text-sm text-slate-500 font-medium whitespace-nowrap">
+                    Menampilkan 23 layanan
+                </span>
+            </div>
+        </div>
+
+        <!-- Grid Kartu Aplikasi -->
+        <div id="portalGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
+            <!-- Diisi secara dinamis oleh JavaScript -->
+        </div>
+
+        <!-- Tampilan Kosong (Jika pencarian tidak ditemukan) -->
+        <div id="emptyState" class="hidden flex-col items-center justify-center py-16 px-4 text-center bg-white rounded-3xl border border-dashed border-slate-300">
+            <div class="w-16 h-16 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center text-2xl mb-4">
+                <i class="fa-solid fa-folder-open"></i>
+            </div>
+            <h3 class="font-display font-bold text-slate-800 text-lg mb-1">Tautan tidak ditemukan</h3>
+            <p class="text-slate-500 text-sm max-w-sm mb-5">
+                Kami tidak menemukan layanan yang cocok dengan kata kunci atau filter yang dipilih.
+            </p>
+            <button id="resetFilterBtn" class="px-5 py-2.5 rounded-xl bg-kemenag-700 hover:bg-kemenag-800 text-white text-sm font-semibold transition-colors shadow-sm">
+                Tampilkan Semua Layanan
+            </button>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200/80 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
+                <div class="flex items-center gap-2.5">
+                    <img 
+                        src="logo_kemenag-removebg-preview.png" 
+                        alt="Logo Kemenag" 
+                        class="w-7 h-7 object-contain opacity-90"
+                        onerror="this.style.display='none';"
+                    >
+                    <p class="text-xs sm:text-sm text-slate-600 font-medium">
+                        &copy; <span id="currentYear">2026</span> <strong class="text-kemenag-800">Portal Tata Kelola Madrasah</strong>. Seluruh hak cipta dilindungi.
+                    </p>
+                </div>
+                <p class="text-xs text-slate-400">
+                    Tips: Klik ikon <i class="fa-regular fa-star text-gold-500"></i> pada kartu untuk menyematkan layanan ke daftar Favorit.
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Toast Notification (Pengganti alert) -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 pointer-events-none transition-all duration-300 ease-out">
+        <div class="flex items-center gap-3 bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-2xl border border-slate-700/80 text-sm font-medium">
+            <span id="toastIcon" class="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
+                <i class="fa-solid fa-check text-xs"></i>
+            </span>
+            <span id="toastMessage">Tautan berhasil disalin!</span>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * Data lengkap 23 layanan sesuai lampiran tabel & tambahan
+         */
+        const portalData = [
+            // Data Induk & Verval
+            {
+                id: 'emis-40',
+                name: 'EMIS 4.0',
+                url: 'https://emis.kemenag.go.id/',
+                category: 'Data Induk & Verval',
+                icon: 'fa-database',
+                desc: 'Education Management Information System untuk pendataan pokok madrasah.'
+            },
+            {
+                id: 'verval-sp',
+                name: 'VERVAL SP',
+                url: 'https://vervalsp.data.kemendikdasmen.go.id/verval/',
+                category: 'Data Induk & Verval',
+                icon: 'fa-school',
+                desc: 'Verifikasi dan validasi data identitas Satuan Pendidikan.'
+            },
+            {
+                id: 'verval-sdm',
+                name: 'VERVAL SDM',
+                url: 'https://sdm.data.kemendikdasmen.go.id/',
+                category: 'Data Induk & Verval',
+                icon: 'fa-users-gear',
+                desc: 'Registrasi dan pengelolaan akun operator SDM pendidikan.'
+            },
+            {
+                id: 'emis-gtk',
+                name: 'EMIS GTK',
+                url: 'https://emisgtk.kemenag.go.id/',
+                category: 'Data Induk & Verval',
+                icon: 'fa-chalkboard-user',
+                desc: 'Layanan data Guru dan Tenaga Kependidikan Kementerian Agama.'
+            },
+            {
+                id: 'verval-ptk',
+                name: 'VERVAL PTK',
+                url: 'http://vervalptk.data.kemendikdasmen.go.id/',
+                category: 'Data Induk & Verval',
+                icon: 'fa-id-card-clip',
+                desc: 'Verifikasi dan validasi data Pendidik dan Tenaga Kependidikan.'
+            },
+            {
+                id: 'verval-pd',
+                name: 'VERVAL PD',
+                url: 'https://vervalpd.data.kemendikdasmen.go.id/',
+                category: 'Data Induk & Verval',
+                icon: 'fa-user-graduate',
+                desc: 'Verifikasi dan validasi data identitas Peserta Didik (NISN).'
+            },
+            {
+                id: 'pencarian-nisn',
+                name: 'PENCARIAN NISN',
+                url: 'https://nisn.data.kemendikdasmen.go.id/',
+                category: 'Data Induk & Verval',
+                icon: 'fa-magnifying-glass-location',
+                desc: 'Layanan pencarian dan pengecekan Nomor Induk Siswa Nasional (NISN).'
+            },
+
+            // Akademik & Penilaian
+            {
+                id: 'rdm-pusat',
+                name: 'RDM PUSAT',
+                url: 'https://rdm.hdmadrasah.id/apps',
+                category: 'Akademik & Penilaian',
+                icon: 'fa-file-signature',
+                desc: 'Rapor Digital Madrasah pusat untuk pengelolaan nilai peserta didik.'
+            },
+            {
+                id: 'pdum',
+                name: 'PDUM',
+                url: 'https://pdum.hdmadrasah.id/',
+                category: 'Akademik & Penilaian',
+                icon: 'fa-clipboard-list',
+                desc: 'Pangkalan Data Ujian Madrasah untuk administrasi ujian akhir.'
+            },
+            {
+                id: 'tka',
+                name: 'TKA',
+                url: 'https://tka.kemendikdasmen.go.id/',
+                category: 'Akademik & Penilaian',
+                icon: 'fa-pen-to-square',
+                desc: 'Portal informasi dan layanan Tes Kemampuan Akademik.'
+            },
+
+            // Pengelolaan Ijazah
+            {
+                id: 'portal-ijazah',
+                name: 'PORTAL IJAZAH',
+                url: 'https://ijazah.pendidikan.go.id/',
+                category: 'Pengelolaan Ijazah',
+                icon: 'fa-certificate',
+                desc: 'Laman utama informasi dan layanan ijazah nasional.'
+            },
+            {
+                id: 'dashboard-ijazah',
+                name: 'DASHBOARD IJAZAH',
+                url: 'https://ijazah.data.kemendikdasmen.go.id/dasbor/#/beranda',
+                category: 'Pengelolaan Ijazah',
+                icon: 'fa-chart-pie',
+                desc: 'Dasbor pemantauan status dan statistik penerbitan ijazah.'
+            },
+            {
+                id: 'manajemen-ijazah',
+                name: 'MANAJEMEN IJAZAH',
+                url: 'https://ijazah.data.kemendikdasmen.go.id/manajemen/#/sign-in',
+                category: 'Pengelolaan Ijazah',
+                icon: 'fa-file-shield',
+                desc: 'Panel login manajemen dan administrasi penerbitan ijazah.'
+            },
+            {
+                id: 'konfirmasi-ijazah',
+                name: 'KONFIRMASI DATA IJAZAH',
+                url: 'https://ijazah.pendidikan.go.id/konfirmasi-data',
+                category: 'Pengelolaan Ijazah',
+                icon: 'fa-check-double',
+                desc: 'Layanan konfirmasi keabsahan data calon penerima ijazah.'
+            },
+            {
+                id: 'verifikasi-nin',
+                name: 'VERIFIKASI NOMOR IJAZAH',
+                url: 'https://ijazah.pendidikan.go.id/verifikasi-nin',
+                category: 'Pengelolaan Ijazah',
+                icon: 'fa-magnifying-glass-chart',
+                desc: 'Cek dan verifikasi Nomor Ijazah Nasional (NIN) secara daring.'
+            },
+
+            // Perencanaan, Keuangan & Bantuan
+            {
+                id: 'edm',
+                name: 'EDM',
+                url: 'https://edm.kemenag.go.id/',
+                category: 'Keuangan & Bantuan',
+                icon: 'fa-chart-line',
+                desc: 'Evaluasi Diri Madrasah sebagai dasar perencanaan mutu.'
+            },
+            {
+                id: 'erkam',
+                name: 'ERKAM',
+                url: 'https://erkam-v2.kemenag.go.id/',
+                category: 'Keuangan & Bantuan',
+                icon: 'fa-wallet',
+                desc: 'Elektronik Rencana Kerja dan Anggaran Madrasah versi 2.'
+            },
+            {
+                id: 'pip-kemenag',
+                name: 'PIP KEMENAG',
+                url: 'https://pip.kemenag.go.id/login',
+                category: 'Keuangan & Bantuan',
+                icon: 'fa-hand-holding-heart',
+                desc: 'Program Indonesia Pintar untuk bantuan pendidikan siswa madrasah.'
+            },
+            {
+                id: 'ehisos',
+                name: 'EHISOS',
+                url: 'https://ehisos.depok.go.id/',
+                category: 'Keuangan & Bantuan',
+                icon: 'fa-landmark',
+                desc: 'Layanan elektronik hibah dan bantuan sosial Kota Depok.'
+            },
+            {
+                id: 'sim-sarpras',
+                name: 'SIM SARPRAS',
+                url: 'https://appmadrasah.kemenag.go.id/simsarpras//login',
+                category: 'Keuangan & Bantuan',
+                icon: 'fa-building-circle-check',
+                desc: 'Sistem Informasi Manajemen Sarana dan Prasarana madrasah.'
+            },
+
+            // Pelatihan & Akreditasi
+            {
+                id: 'pintar-kemenag',
+                name: 'PINTAR KEMENAG',
+                url: 'https://pintar.kemenag.go.id/login',
+                category: 'Pelatihan & Akreditasi',
+                icon: 'fa-laptop-code',
+                desc: 'Pusat Informasi Pelatihan dan Pembelajaran mandiri Kemenag.'
+            },
+            {
+                id: 'banpdm',
+                name: 'BANPDM',
+                url: 'https://ban-pdm.id/',
+                category: 'Pelatihan & Akreditasi',
+                icon: 'fa-award',
+                desc: 'Portal resmi Badan Akreditasi Nasional Pendidikan Dasar dan Menengah.'
+            },
+            {
+                id: 'sispena',
+                name: 'SISPENA',
+                url: 'https://apps.ban-pdm.id/sispena3/login',
+                category: 'Pelatihan & Akreditasi',
+                icon: 'fa-stamp',
+                desc: 'Sistem Penilaian Akreditasi versi 3 dari BAN-PDM.'
+            }
+        ];
+
+        // Palet warna badge berdasarkan kategori
+        const categoryStyles = {
+            'Data Induk & Verval': {
+                badge: 'bg-emerald-50 text-emerald-700 border-emerald-200/70',
+                iconBg: 'bg-emerald-100 text-emerald-700'
+            },
+            'Akademik & Penilaian': {
+                badge: 'bg-blue-50 text-blue-700 border-blue-200/70',
+                iconBg: 'bg-blue-100 text-blue-700'
+            },
+            'Pengelolaan Ijazah': {
+                badge: 'bg-amber-50 text-amber-800 border-amber-200/70',
+                iconBg: 'bg-amber-100 text-amber-700'
+            },
+            'Keuangan & Bantuan': {
+                badge: 'bg-teal-50 text-teal-700 border-teal-200/70',
+                iconBg: 'bg-teal-100 text-teal-700'
+            },
+            'Pelatihan & Akreditasi': {
+                badge: 'bg-purple-50 text-purple-700 border-purple-200/70',
+                iconBg: 'bg-purple-100 text-purple-700'
+            }
+        };
+
+        const categories = [
+            'Semua',
+            'Favorit',
+            'Data Induk & Verval',
+            'Akademik & Penilaian',
+            'Pengelolaan Ijazah',
+            'Keuangan & Bantuan',
+            'Pelatihan & Akreditasi'
+        ];
+
+        // State aplikasi
+        let activeCategory = 'Semua';
+        let searchQuery = '';
+        let favorites = [];
+
+        // Muat favorit dari localStorage secara aman
+        try {
+            const saved = localStorage.getItem('ptkm_favorites');
+            if (saved) favorites = JSON.parse(saved);
+        } catch (e) {
+            favorites = [];
+        }
+
+        // Referensi elemen DOM
+        const portalGrid = document.getElementById('portalGrid');
+        const categoryTabs = document.getElementById('categoryTabs');
+        const searchInput = document.getElementById('searchInput');
+        const clearSearch = document.getElementById('clearSearch');
+        const emptyState = document.getElementById('emptyState');
+        const resultCount = document.getElementById('resultCount');
+        const favLinksCount = document.getElementById('favLinksCount');
+        const totalLinksCount = document.getElementById('totalLinksCount');
+        const resetFilterBtn = document.getElementById('resetFilterBtn');
+        const toast = document.getElementById('toast');
+        const toastMessage = document.getElementById('toastMessage');
+
+        let toastTimer = null;
+
+        /**
+         * Menampilkan notifikasi toast singkat
+         */
+        function showToast(msg) {
+            toastMessage.textContent = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0', 'pointer-events-none');
+            toast.classList.add('translate-y-0', 'opacity-100');
+
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0', 'pointer-events-none');
+                toast.classList.remove('translate-y-0', 'opacity-100');
+            }, 2600);
+        }
+
+        /**
+         * Menyalin teks ke clipboard menggunakan execCommand agar kompatibel di iFrame
+         */
+        function copyLink(url, name) {
+            try {
+                const tempInput = document.createElement('input');
+                tempInput.value = url;
+                document.body.appendChild(tempInput);
+                tempInput.select();
+                tempInput.setSelectionRange(0, 99999);
+                document.execCommand('copy');
+                document.body.removeChild(tempInput);
+                showToast(`Tautan ${name} berhasil disalin!`);
+            } catch (err) {
+                showToast('Gagal menyalin tautan.');
+            }
+        }
+
+        /**
+         * Toggle status favorit sebuah kartu
+         */
+        function toggleFavorite(id, name) {
+            if (favorites.includes(id)) {
+                favorites = favorites.filter(item => item !== id);
+                showToast(`${name} dihapus dari Favorit`);
+            } else {
+                favorites.push(id);
+                showToast(`${name} ditambahkan ke Favorit`);
+            }
+            try {
+                localStorage.setItem('ptkm_favorites', JSON.stringify(favorites));
+            } catch (e) {}
+            favLinksCount.textContent = favorites.length;
+            renderTabs();
+            renderCards();
+        }
+
+        /**
+         * Ekstrak nama domain singkat dari URL
+         */
+        function getCleanDomain(url) {
+            try {
+                return new URL(url).hostname.replace(/^www\./, '');
+            } catch (e) {
+                return url;
+            }
+        }
+
+        /**
+         * Render tombol kategori filter
+         */
+        function renderTabs() {
+            categoryTabs.innerHTML = categories.map(cat => {
+                const isActive = activeCategory === cat;
+                const activeClasses = 'bg-kemenag-800 text-white border-kemenag-800 shadow-sm';
+                const inactiveClasses = 'bg-white text-slate-600 border-slate-200 hover:bg-kemenag-50 hover:text-kemenag-800 hover:border-kemenag-200';
+                const favBadge = (cat === 'Favorit' && favorites.length > 0)
+                    ? `<span class="ml-1.5 px-1.5 py-0.5 text-[10px] rounded-full ${isActive ? 'bg-gold-400 text-kemenag-950' : 'bg-amber-100 text-amber-800'}">${favorites.length}</span>`
+                    : '';
+                const icon = cat === 'Favorit' ? `<i class="fa-solid fa-star text-xs mr-1 ${isActive ? 'text-gold-400' : 'text-gold-500'}"></i>` : '';
+
+                return `
+                    <button 
+                        onclick="selectCategory('${cat}')"
+                        class="shrink-0 inline-flex items-center px-3.5 py-2 rounded-xl border text-xs sm:text-sm font-semibold transition-all cursor-pointer ${isActive ? activeClasses : inactiveClasses}"
+                    >
+                        ${icon}${cat}${favBadge}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        /**
+         * Pilih kategori aktif
+         */
+        function selectCategory(cat) {
+            activeCategory = cat;
+            renderTabs();
+            renderCards();
+        }
+
+        /**
+         * Render daftar kartu portal sesuai filter & pencarian
+         */
+        function renderCards() {
+            const query = searchQuery.trim().toLowerCase();
+
+            const filtered = portalData.filter(item => {
+                const matchesCategory =
+                    activeCategory === 'Semua' ||
+                    (activeCategory === 'Favorit' ? favorites.includes(item.id) : item.category === activeCategory);
+
+                const matchesSearch = !query ||
+                    item.name.toLowerCase().includes(query) ||
+                    item.desc.toLowerCase().includes(query) ||
+                    item.category.toLowerCase().includes(query) ||
+                    item.url.toLowerCase().includes(query);
+
+                return matchesCategory && matchesSearch;
+            });
+
+            resultCount.textContent = `Menampilkan ${filtered.length} layanan`;
+
+            if (filtered.length === 0) {
+                portalGrid.innerHTML = '';
+                portalGrid.classList.add('hidden');
+                emptyState.classList.remove('hidden');
+                emptyState.classList.add('flex');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            emptyState.classList.remove('flex');
+            portalGrid.classList.remove('hidden');
+
+            portalGrid.innerHTML = filtered.map(item => {
+                const style = categoryStyles[item.category] || categoryStyles['Data Induk & Verval'];
+                const isFav = favorites.includes(item.id);
+                const domain = getCleanDomain(item.url);
+
+                return `
+                    <article class="portal-card bg-white rounded-2xl border border-slate-200/80 hover:border-kemenag-500/50 p-5 flex flex-col justify-between h-full group">
+                        <div>
+                            <!-- Baris atas kartu: Ikon + Tombol Favorit -->
+                            <div class="flex items-start justify-between gap-3 mb-4">
+                                <div class="parallax-icon w-12 h-12 rounded-2xl ${style.iconBg} flex items-center justify-center text-xl shadow-inner shrink-0 transition-transform group-hover:scale-105">
+                                    <i class="fa-solid ${item.icon}"></i>
+                                </div>
+                                <button 
+                                    onclick="toggleFavorite('${item.id}', '${item.name}')"
+                                    class="p-2 rounded-xl text-slate-300 hover:bg-amber-50 hover:text-gold-500 transition-colors cursor-pointer"
+                                    title="${isFav ? 'Hapus dari Favorit' : 'Tambahkan ke Favorit'}"
+                                    aria-label="Favoritkan ${item.name}"
+                                >
+                                    <i class="${isFav ? 'fa-solid text-gold-500' : 'fa-regular'} fa-star text-lg"></i>
+                                </button>
+                            </div>
+
+                            <!-- Badge Kategori -->
+                            <span class="inline-block text-[10px] sm:text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${style.badge} mb-2.5">
+                                ${item.category}
+                            </span>
+
+                            <!-- Judul & Deskripsi -->
+                            <h3 class="font-display font-bold text-slate-900 text-base leading-snug mb-1.5 group-hover:text-kemenag-800 transition-colors">
+                                ${item.name}
+                            </h3>
+                            <p class="text-xs sm:text-[13px] text-slate-500 leading-relaxed mb-4 line-clamp-2">
+                                ${item.desc}
+                            </p>
+                        </div>
+
+                        <!-- Bagian Bawah: Domain & Aksi -->
+                        <div class="pt-3.5 border-t border-slate-100 flex items-center justify-between gap-2">
+                            <span class="text-[11px] text-slate-400 font-medium truncate" title="${item.url}">
+                                <i class="fa-solid fa-globe text-[10px] mr-1"></i>${domain}
+                            </span>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <button 
+                                    onclick="copyLink('${item.url}', '${item.name}')"
+                                    class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition-colors cursor-pointer"
+                                    title="Salin Tautan"
+                                    aria-label="Salin tautan ${item.name}"
+                                >
+                                    <i class="fa-regular fa-copy text-sm"></i>
+                                </button>
+                                <a 
+                                    href="${item.url}" 
+                                    target="_blank" 
+                                    rel="noopener noreferrer"
+                                    class="inline-flex items-center gap-1.5 px-3.5 h-9 rounded-xl bg-kemenag-700 hover:bg-kemenag-800 text-white text-xs font-semibold transition-colors shadow-sm"
+                                >
+                                    Buka <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+
+            initParallaxCards();
+        }
+
+        /**
+         * Efek 3D Tilt & Spotlight Parallax halus pada setiap kartu (khusus perangkat mouse)
+         */
+        function initParallaxCards() {
+            const supportsHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+            if (!supportsHover) return;
+
+            const cards = document.querySelectorAll('.portal-card');
+            cards.forEach(card => {
+                card.addEventListener('mousemove', (e) => {
+                    const rect = card.getBoundingClientRect();
+                    const x = e.clientX - rect.left;
+                    const y = e.clientY - rect.top;
+
+                    const centerX = rect.width / 2;
+                    const centerY = rect.height / 2;
+
+                    // Kemiringan halus maksimal 6 derajat
+                    const rotateX = ((y - centerY) / centerY) * -6;
+                    const rotateY = ((x - centerX) / centerX) * 6;
+
+                    card.style.transition = 'transform 0.08s ease-out, box-shadow 0.22s ease, border-color 0.22s ease';
+                    card.style.transform = `perspective(900px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) translateY(-4px)`;
+                    card.style.setProperty('--mouse-x', `${x}px`);
+                    card.style.setProperty('--mouse-y', `${y}px`);
+                });
+
+                card.addEventListener('mouseleave', () => {
+                    card.style.transition = 'transform 0.35s cubic-bezier(0.25, 0.8, 0.25, 1), box-shadow 0.22s ease, border-color 0.22s ease';
+                    card.style.transform = 'perspective(900px) rotateX(0deg) rotateY(0deg) translateY(0px)';
+                });
+            });
+        }
+
+        /**
+         * Pembaruan jam dan tanggal real-time (Bahasa Indonesia)
+         */
+        function updateDateTime() {
+            const now = new Date();
+            const dateOptions = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            const dateEl = document.getElementById('liveDate');
+            const clockEl = document.getElementById('liveClock');
+            if (dateEl) dateEl.textContent = now.toLocaleDateString('id-ID', dateOptions);
+            if (clockEl) clockEl.textContent = now.toLocaleTimeString('id-ID', { hour12: false });
+        }
+
+        // Event Listeners Pencarian
+        searchInput.addEventListener('input', (e) => {
+            searchQuery = e.target.value;
+            clearSearch.classList.toggle('hidden', searchQuery.length === 0);
+            renderCards();
+        });
+
+        clearSearch.addEventListener('click', () => {
+            searchInput.value = '';
+            searchQuery = '';
+            clearSearch.classList.add('hidden');
+            searchInput.focus();
+            renderCards();
+        });
+
+        resetFilterBtn.addEventListener('click', () => {
+            searchInput.value = '';
+            searchQuery = '';
+            activeCategory = 'Semua';
+            clearSearch.classList.add('hidden');
+            renderTabs();
+            renderCards();
+        });
+
+        // Inisialisasi aplikasi
+        totalLinksCount.textContent = portalData.length;
+        favLinksCount.textContent = favorites.length;
+        document.getElementById('currentYear').textContent = new Date().getFullYear();
+
+        renderTabs();
+        renderCards();
+        updateDateTime();
+        setInterval(updateDateTime, 1000);
+    </script>
+</body>
+</html>
