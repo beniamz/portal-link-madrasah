@@ -47,13 +47,15 @@
     </script>
 
     <style>
-        /* Pola geometris halus bernuansa islami untuk header */
+        /* Latar belakang gambar dengan efek overlay hijau transparan untuk header */
         .hero-pattern {
             background-color: #064e3b;
-            background-image: radial-gradient(rgba(16, 185, 129, 0.18) 1px, transparent 1px),
-                              radial-gradient(rgba(251, 191, 36, 0.1) 1px, #064e3b 1px);
-            background-size: 28px 28px;
-            background-position: 0 0, 14px 14px;
+            background-image: 
+                linear-gradient(135deg, rgba(6, 78, 59, 0.86) 0%, rgba(2, 44, 34, 0.80) 50%, rgba(6, 78, 59, 0.88) 100%),
+                url('background-header.jpeg');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
         }
         /* Transisi kartu halus */
         .portal-card {
